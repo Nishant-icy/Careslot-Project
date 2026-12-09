@@ -30,7 +30,7 @@ Patients and doctors have separate login and registration options. Doctor regist
 | PUT/DELETE | /api/appointments/:id | admin |
 
 ## Deploy (Stage 3)
-- **Database:** MongoDB Atlas (free tier), allow access from anywhere.
-- **Backend → Render:** root `backend`, build `npm install`, start `npm start`. Env: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (your frontend URL). Run `npm run seed` once from the Render shell.
-- **Frontend → Vercel/Netlify:** root `frontend`, build `npm run build`, output `dist`. Env: `VITE_API_URL=https://<backend>.onrender.com/api`. Add an SPA rewrite of all routes to `/index.html`.
-- Push to GitHub and paste the three links into the Stage 3 table.
+- **Database:** MongoDB Atlas. Keep the connection string private and enter it only in Render's environment settings.
+- **Backend → Render:** Create a Blueprint from this repository; Render reads `render.yaml` and configures the `backend` web service. Enter `MONGO_URI`, the Vercel site URL for `CLIENT_URL`, and your admin email/password when prompted. Render generates `JWT_SECRET`. After the first successful deploy, run `npm run seed` once from the service shell.
+- **Frontend → Vercel:** root `frontend`, build `npm run build`, output `dist`. Set `VITE_API_URL=https://<backend>.onrender.com/api`. The existing `frontend/vercel.json` handles SPA routes.
+- Set Render's `CLIENT_URL` to the public Vercel domain (scheme included, no trailing slash) so browser API requests pass CORS.
