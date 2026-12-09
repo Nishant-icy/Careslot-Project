@@ -31,6 +31,6 @@ Patients and doctors have separate login and registration options. Doctor regist
 
 ## Deploy (Stage 3)
 - **Database:** MongoDB Atlas. Keep the connection string private and enter it only in Render's environment settings.
-- **Backend → Render:** Create a Blueprint from this repository; Render reads `render.yaml` and configures the `backend` web service. Enter `MONGO_URI`, the Vercel site URL for `CLIENT_URL`, and your admin email/password when prompted. Render generates `JWT_SECRET`. After the first successful deploy, run `npm run seed` once from the service shell.
+- **Backend → Render:** Create a Blueprint from this repository; Render reads `render.yaml` and configures the free `backend` web service. Free services spin down after 15 minutes of inactivity. Enter `MONGO_URI`, the Vercel site URL for `CLIENT_URL`, and your admin email/password when prompted. Render generates `JWT_SECRET`. After the first successful deploy, run `npm run seed` once from the service shell.
 - **Frontend → Vercel:** root `frontend`, build `npm run build`, output `dist`. Set `VITE_API_URL=https://<backend>.onrender.com/api`. The existing `frontend/vercel.json` handles SPA routes.
 - Set Render's `CLIENT_URL` to the public Vercel domain (scheme included, no trailing slash) so browser API requests pass CORS.
