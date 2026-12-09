@@ -29,8 +29,9 @@ Patients and doctors have separate login and registration options. Doctor regist
 | PATCH | /api/appointments/:id/status | admin |
 | PUT/DELETE | /api/appointments/:id | admin |
 
-## Deploy (Stage 3)
-- **Database:** MongoDB Atlas. Keep the connection string private and enter it only in Render's environment settings.
-- **Backend → Render:** Create a Blueprint from this repository; Render reads `render.yaml` and configures the free `backend` web service. Free services spin down after 15 minutes of inactivity. Enter `MONGO_URI`, the Vercel site URL for `CLIENT_URL`, and your admin email/password when prompted. Render generates `JWT_SECRET`. After the first successful deploy, run `npm run seed` once from the service shell.
-- **Frontend → Vercel:** root `frontend`, build `npm run build`, output `dist`. Set `VITE_API_URL=https://<backend>.onrender.com/api`. The existing `frontend/vercel.json` handles SPA routes.
-- Set Render's `CLIENT_URL` to the public Vercel domain (scheme included, no trailing slash) so browser API requests pass CORS.
+## Deploy on Vercel
+Deploy two Vercel projects from this repository:
+
+- **API:** Set the project root to `backend`. Vercel detects the exported Express app in `server.js`. Add `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (the frontend's public URL), `ADMIN_EMAIL`, and `ADMIN_PASSWORD` as Vercel environment variables. Generate `JWT_SECRET` locally with `node -p "require('crypto').randomBytes(48).toString('hex')"` and enter it directly in Vercel. Never commit secrets.
+- **Frontend:** Set the project root to `frontend`, build command to `npm run build`, and output directory to `dist`. Set `VITE_API_URL` to `https://<api-project>.vercel.app/api`. The existing `frontend/vercel.json` handles SPA routes.
+- Add the Vercel API URL to MongoDB Atlas Network Access. Once the API project is deployed, run `npm run seed` locally from `backend` with the same database URI and admin credentials to create the initial admin and sample doctors.
