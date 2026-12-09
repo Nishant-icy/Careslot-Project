@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const { notFound, errorHandler, logger } = require('./middleware/error');
 
 const app = express();
-app.use(cors({ origin: (process.env.CLIENT_URL || '*').split(',') }));
+app.use(cors({ origin: (process.env.CLIENT_URL || '*').split(',').map((origin) => origin.trim()) }));
 app.use(express.json());
 app.use(logger);
 

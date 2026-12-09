@@ -44,6 +44,7 @@ const empty = { name: '', specialization: '', email: '', phone: '', experience: 
 
 function DoctorsAdmin() {
   const [docs, setDocs] = useState([]); const [f, setF] = useState(empty); const [editing, setEditing] = useState(null);
+  const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const load = () => api.get('/doctors').then((r) => setDocs(r.data)).catch((e) => setErr(errMsg(e))).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
@@ -56,7 +57,16 @@ function DoctorsAdmin() {
     catch (x) { setErr(errMsg(x)); } finally { setBusy(false); }
   };
   const edit = (d) => { setEditing(d._id); setF({ ...d, slots: d.slots.join(', ') }); window.scrollTo(0, 0); };
-  const del = async (d) => { if (window.confirm(`Delete ${d.name}?`)) try { await api.delete(`/doctors/${d._id}`); load(); } catch (x) { setErr(errMsg(x)); } };
+  const del = async (d) => {
+    const accountWarning = d.user ? ' This will also remove their doctor login account.' : '';
+    if (window.confirm(`Delete ${d.name}?${accountWarning}`)) try { await api.delete(`/doctors/${d._id}`); load(); } catch (x) { setErr(errMsg(x)); }
+  };
+  const approve = async (d) => {
+    setErr('');
+    try { await api.patch(`/doctors/${d._id}/approve`); load(); }
+    catch (x) { setErr(errMsg(x)); }
+  };
+  const visibleDocs = docs.filter((d) => filter === 'all' || (filter === 'pending' ? d.approved === false : d.approved !== false));
 
   return (<>
     <form className="panel formgrid" onSubmit={submit}>
@@ -73,9 +83,13 @@ function DoctorsAdmin() {
       <div className="row wide"><button disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Add doctor'}</button>
         {editing && <button type="button" className="ghost" onClick={() => { setEditing(null); setF(empty); }}>Cancel edit</button>}</div>
     </form>
+    <label className="inline">Show <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+      <option value="all">all doctors</option><option value="pending">pending approval</option><option value="approved">approved</option></select></label>
+    {err && <p className="error" role="alert">{err}</p>}
     {loading ? <p className="muted">Loading doctors…</p> : (
-      <div className="scroll"><table><thead><tr><th>Name</th><th>Specialty</th><th>Experience</th><th>Fee</th><th></th></tr></thead>
-        <tbody>{docs.map((d) => (<tr key={d._id}><td>{d.name}</td><td>{d.specialization}</td><td>{d.experience} yrs</td><td>₹{d.fee}</td>
-          <td className="acts"><button className="ghost" onClick={() => edit(d)}>Edit</button><button className="ghost danger" onClick={() => del(d)}>Delete</button></td></tr>))}</tbody></table></div>)}
+      <div className="scroll"><table><thead><tr><th>Name</th><th>Specialty</th><th>Experience</th><th>Fee</th><th>Review status</th><th></th></tr></thead>
+        <tbody>{visibleDocs.map((d) => (<tr key={d._id}><td>{d.name}</td><td>{d.specialization}</td><td>{d.experience} yrs</td><td>₹{d.fee}</td>
+          <td><span className={`tag ${d.approved === false ? 'pending' : 'completed'}`}>{d.approved === false ? 'Pending' : 'Approved'}</span></td>
+          <td className="acts">{d.approved === false && <button onClick={() => approve(d)}>Approve</button>}<button className="ghost" onClick={() => edit(d)}>Edit</button><button className="ghost danger" onClick={() => del(d)}>Delete</button></td></tr>))}</tbody></table></div>)}
   </>);
 }

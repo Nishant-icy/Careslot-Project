@@ -12,7 +12,7 @@ router.post('/', authorize('patient'), wrap(async (req, res) => {
   const { doctor, date, time, reason } = req.body;
   if (!doctor || !date || !time) throw httpError(400, 'Doctor, date and time are required');
   if (date < new Date().toISOString().slice(0, 10)) throw httpError(400, 'Choose today or a future date');
-  const doc = await Doctor.findById(doctor);
+  const doc = await Doctor.findOne({ _id: doctor, approved: { $ne: false } });
   if (!doc) throw httpError(404, 'Doctor not found');
   if (!doc.slots.includes(time)) throw httpError(400, 'This doctor does not offer that time');
   if (await Appointment.exists({ doctor, date, time, status: { $ne: 'cancelled' } }))
@@ -23,7 +23,14 @@ router.post('/', authorize('patient'), wrap(async (req, res) => {
 
 // Patient: own list. Admin: everything (optional ?status=)
 router.get('/', wrap(async (req, res) => {
-  const filter = req.user.role === 'admin' ? {} : { patient: req.user._id };
+  let filter;
+  if (req.user.role === 'admin') filter = {};
+  else if (req.user.role === 'patient') filter = { patient: req.user._id };
+  else if (req.user.role === 'doctor') {
+    const doctor = await Doctor.findOne({ user: req.user._id, approved: true }).select('_id');
+    if (!doctor) throw httpError(404, 'Doctor profile not found');
+    filter = { doctor: doctor._id };
+  } else throw httpError(403, 'You do not have permission to view appointments');
   if (req.query.status) filter.status = req.query.status;
   res.json(await populate(Appointment.find(filter).sort('-date -time')));
 }));
@@ -31,7 +38,12 @@ router.get('/', wrap(async (req, res) => {
 router.get('/:id', wrap(async (req, res) => {
   const a = await populate(Appointment.findById(req.params.id));
   if (!a) throw httpError(404, 'Appointment not found');
-  if (req.user.role !== 'admin' && String(a.patient._id) !== String(req.user._id)) throw httpError(403, 'Not your appointment');
+  if (req.user.role === 'patient' && String(a.patient._id) !== String(req.user._id)) throw httpError(403, 'Not your appointment');
+  if (req.user.role === 'doctor') {
+    const doctor = await Doctor.findOne({ user: req.user._id, approved: true }).select('_id');
+    if (!doctor || !a.doctor || String(a.doctor._id) !== String(doctor._id)) throw httpError(403, 'Not your appointment');
+  }
+  if (!['admin', 'patient', 'doctor'].includes(req.user.role)) throw httpError(403, 'You do not have permission to view appointments');
   res.json(a);
 }));
 
