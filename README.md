@@ -12,7 +12,7 @@ npm install && npm run seed && npm run dev      # seed creates admin + sample do
 cd frontend && cp .env.example .env
 npm install && npm run dev
 ```
-Run `npm run seed` in the backend to create the initial admin and sample doctors. The seed defaults to `admin@clinic.com` / `Admin@123`; set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` in `backend/.env` before seeding, especially outside local development.
+Before seeding, set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at least 12 characters in `backend/.env`. Then run `npm run seed` in the backend to create the initial admin and sample doctors. The default email is `admin@clinic.com`; the password is never hard-coded, printed, or reset by rerunning the seed.
 
 Patients and doctors have separate login and registration options. Doctor registration creates a profile that stays out of the public directory until an admin approves it from **Admin → Doctors**. Admin accounts are not publicly registerable; create them with `npm run seed` or provision them directly.
 
