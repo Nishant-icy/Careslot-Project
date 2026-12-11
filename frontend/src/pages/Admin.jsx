@@ -33,7 +33,7 @@ function Appointments() {
         <tbody>{list.map((a) => (<tr key={a._id}>
           <td>{a.patient?.name}<br /><span className="muted">{a.patient?.email}</span></td>
           <td>{a.doctor?.name || '—'}</td><td>{a.date}<br />{a.time}</td><td>{a.reason}</td>
-          <td><select className={`tag ${a.status}`} value={a.status} onChange={(e) => change(a._id, e.target.value)}>
+          <td><select className={`tag ${a.status}`} value={a.status} disabled={a.status === 'cancelled'} onChange={(e) => change(a._id, e.target.value)}>
             {['pending', 'confirmed', 'completed', 'cancelled'].map((s) => <option key={s}>{s}</option>)}</select></td>
           <td className="acts"><button className="ghost" onClick={() => resched(a)}>Reschedule</button><button className="ghost danger" onClick={() => del(a._id)}>Delete</button></td>
         </tr>))}</tbody></table></div>)}

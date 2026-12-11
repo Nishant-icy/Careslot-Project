@@ -60,8 +60,13 @@ router.patch('/:id/cancel', authorize('patient'), wrap(async (req, res) => {
 router.patch('/:id/status', authorize('admin'), wrap(async (req, res) => {
   const { status } = req.body;
   if (!['pending', 'confirmed', 'completed', 'cancelled'].includes(status)) throw httpError(400, 'Invalid status');
-  const a = await Appointment.findByIdAndUpdate(req.params.id, { status }, { new: true });
-  if (!a) throw httpError(404, 'Appointment not found');
+  const filter = { _id: req.params.id };
+  if (status !== 'cancelled') filter.status = { $ne: 'cancelled' };
+  const a = await Appointment.findOneAndUpdate(filter, { status }, { new: true });
+  if (!a) {
+    if (await Appointment.exists({ _id: req.params.id })) throw httpError(400, 'A cancelled appointment cannot be reopened');
+    throw httpError(404, 'Appointment not found');
+  }
   res.json(await populate(Appointment.findById(a._id)));
 }));
 
